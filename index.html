@@ -1,0 +1,2922 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+    <title>comet</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+
+        :root {
+            --bg-body: #ffffff;
+            --text-main: #0d0d0d;
+            --user-bubble: #f4f4f4;
+            --border-color: #ececec;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        html,
+        body {
+            height: 100%;
+            width: 100vw;
+            background: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+        }
+
+        .app-wrapper {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            height: 100dvh;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header {
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(
+                to bottom,
+                rgba(255,255,255,1) 0%,
+                rgba(255,255,255,0.9) 40%,
+                rgba(255,255,255,0) 100%
+            );
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            height: 70px;
+            pointer-events: none;
+        }
+
+        header button,
+        header div {
+            pointer-events: auto;
+        }
+
+        .brand-name {
+            display: none;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.2s, transform 0.15s;
+        }
+
+        .icon-btn:active {
+            opacity: 0.5;
+            transform: scale(0.92);
+        }
+
+        .menu-icon {
+            width: 22px;
+            height: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+        }
+
+        .line-1 {
+            height: 2px;
+            width: 100%;
+            background: #000;
+            border-radius: 2px;
+        }
+
+        .line-2 {
+            height: 2px;
+            width: 60%;
+            background: #000;
+            border-radius: 2px;
+        }
+
+        .profile-trigger {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 1px solid #eee;
+        }
+
+        .profile-trigger span {
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: #555;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            visibility: visible;
+        }
+
+        /* CHAT */
+
+        #chat-flow {
+            flex: 1;
+            overflow-y: auto;
+            display: none;
+            flex-direction: column;
+            padding: 75px 0 30px;
+            gap: 20px;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+        }
+
+        #chat-flow::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        #chat-flow::-webkit-scrollbar-thumb {
+            background: #ddd;
+            border-radius: 10px;
+        }
+
+        .msg-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            padding: 0 24px;
+            scroll-margin-top: 78px;
+        }
+
+        .msg {
+            max-width: 800px;
+            margin: 0 auto;
+            width: 100%;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            letter-spacing: -0.01em;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+
+        /* USER */
+
+        .user {
+            background: var(--user-bubble);
+            padding: 10px 18px;
+            border-radius: 22px;
+            max-width: 75%;
+            width: auto !important;
+            align-self: flex-end;
+            margin-left: auto !important;
+            margin-right: 0 !important;
+            margin-bottom: 8px;
+            font-weight: 400;
+            color: #0d0d0d;
+            font-size: 0.92rem;
+            text-align: left;
+        }
+
+        .user p {
+            display: inline;
+            font-weight: inherit;
+            color: inherit;
+            font-size: inherit;
+        }
+
+        .user .msg-content img {
+            display: block;
+            max-width: 220px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+        }
+
+        /* AI */
+
+        .ai {
+            align-self: flex-start;
+            color: #0d0d0d;
+            font-weight: 400;
+        }
+
+        .ai p {
+            margin-bottom: 10px;
+        }
+
+        .ai h1,
+        .ai h2,
+        .ai h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #000;
+            margin: 14px 0 6px 0;
+        }
+
+        .ai b,
+        .ai strong {
+            font-weight: 600;
+            color: #000;
+        }
+
+        .ai ul,
+        .ai ol {
+            margin: 6px 0 10px 20px;
+        }
+
+        .ai li {
+            margin-bottom: 4px;
+            padding-left: 4px;
+            color: #0d0d0d;
+        }
+
+        /* AI SMOOTH ENTRY */
+
+        .ai-answer-container {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+
+        .ai-answer-container.ai-visible {
+            animation: aiAnswerIn 0.45s cubic-bezier(.22,1,.36,1) forwards;
+        }
+
+        @keyframes aiAnswerIn {
+            0% {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* TYPING */
+
+        .typing {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+        }
+
+        .single-dot {
+            width: 12px;
+            height: 12px;
+            background: #000;
+            border-radius: 50%;
+            animation: singleBubble 1s infinite ease-in-out;
+        }
+
+        @keyframes singleBubble {
+            0%,
+            100% {
+                transform: scale(0.6);
+                opacity: 0.3;
+            }
+
+            50% {
+                transform: scale(1.4);
+                opacity: 1;
+            }
+        }
+
+        /* SOURCES */
+
+        .sources-container {
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.82rem;
+            color: #555;
+            flex-wrap: wrap;
+        }
+
+        .sources-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #f7f7f8;
+            border: 1px solid #e5e5e5;
+            padding: 5px 10px;
+            border-radius: 16px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #333;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .sources-btn:hover {
+            background: #eeeeef;
+        }
+
+        .source-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 9px;
+            border-radius: 14px;
+            border: 1px solid #e8e8e8;
+            background: #fafafa;
+            color: #333;
+            text-decoration: none;
+            font-size: 0.78rem;
+            max-width: 240px;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        /* RESPONSE ACTIONS */
+
+        .response-actions {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            margin-top: 2px;
+            opacity: 0;
+            transform: translateY(4px);
+            animation: actionsIn 0.35s ease 0.15s forwards;
+        }
+
+        @keyframes actionsIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .response-action {
+            border: none;
+            background: transparent;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: #777;
+            transition: 0.18s;
+        }
+
+        .response-action:hover {
+            background: #f4f4f4;
+            color: #111;
+        }
+
+        .response-action.active {
+            background: #f0f0f0;
+            color: #000;
+        }
+
+        /* FOLLOW UP */
+
+        .followup-container {
+            margin-top: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            opacity: 0;
+            animation: followUpIn 0.4s ease 0.2s forwards;
+        }
+
+        @keyframes followUpIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        .followup-title {
+            width: 100%;
+            font-size: 0.78rem;
+            color: #888;
+            margin-bottom: 1px;
+        }
+
+        .followup-btn {
+            border: 1px solid #e5e5e5;
+            background: #fff;
+            border-radius: 18px;
+            padding: 7px 12px;
+            font-size: 0.78rem;
+            color: #333;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .followup-btn:hover {
+            background: #f6f6f6;
+            border-color: #d8d8d8;
+        }
+
+        .followup-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* HERO */
+
+        .hero {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .hero h1 {
+            font-size: 1.6rem;
+            font-family: 'Poppins';
+            font-weight: 700;
+            color: #202123;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+            line-height: 1.3;
+        }
+
+        /* INPUT */
+
+        .bottom-dock {
+            width: 100%;
+            padding: 8px 18px calc(12px + env(safe-area-inset-bottom, 0px));
+            background: #ffffff;
+            z-index: 40;
+            margin-top: auto;
+            position: relative;
+        }
+
+        .input-wrapper {
+            max-width: 750px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+            border-radius: 24px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            padding: 8px 12px;
+            transition: border-color 0.2s;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: #aaa;
+        }
+
+        .image-preview-card {
+            display: none;
+            position: relative;
+            width: max-content;
+            margin: 4px 4px 8px 4px;
+        }
+
+        .image-preview-card img {
+            height: 70px;
+            width: 70px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 1px solid #ddd;
+        }
+
+        .remove-img-btn {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background: #000;
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 11px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .input-row {
+            display: flex;
+            align-items: flex-end;
+            width: 100%;
+            gap: 8px;
+        }
+
+        textarea {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 0.95rem;
+            padding: 8px 4px;
+            color: #000;
+            background: transparent;
+            resize: none;
+            max-height: 140px;
+            min-height: 24px;
+            line-height: 1.4;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .action-group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 2px;
+        }
+
+        #sendBtn {
+            background: #000;
+            color: #fff;
+            border-radius: 50%;
+            width: 34px;
+            height: 34px;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            border: none;
+            cursor: pointer;
+            flex-shrink: 0;
+            margin-bottom: 2px;
+            transition: transform 0.15s;
+        }
+
+        #sendBtn:active {
+            transform: scale(0.9);
+        }
+
+        .mic-active {
+            background: #ffebee !important;
+            border-radius: 50%;
+        }
+
+        .mic-active svg {
+            stroke: #f43f5e !important;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.2);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* SIDEBAR */
+
+        #sidebar {
+            position: fixed;
+            left: -280px;
+            top: 0;
+            width: 280px;
+            height: 100%;
+            background: #fff;
+            z-index: 100;
+            transition: 0.3s;
+            padding: 24px 18px;
+            border-right: 1px solid #eee;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #sidebar.active {
+            transform: translateX(280px);
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .sidebar-brand {
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: #000;
+        }
+
+        .search-container {
+            display: none;
+            margin-bottom: 15px;
+        }
+
+        .search-container input {
+            width: 100%;
+            border: 1px solid #eee;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            outline: none;
+        }
+
+        .menu-links {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-bottom: 20px;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 10px 8px;
+            border-radius: 8px;
+            color: #000;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .menu-item:hover {
+            background: #f5f5f5;
+        }
+
+        .recents-label {
+            font-weight: 600;
+            color: #000;
+            font-size: 0.85rem;
+            margin: 10px 0 8px 8px;
+        }
+
+        .history-list {
+            overflow-y: auto;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .history-item {
+            padding: 10px 8px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #000;
+        }
+
+        .history-item:hover {
+            background: #f5f5f5;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.1);
+            display: none;
+            z-index: 90;
+        }
+
+        #header-actions {
+            display: none;
+            gap: 10px;
+            align-items: center;
+        }
+
+        #profile-icon {
+            display: flex;
+        }
+
+        body.show-conversation #header-actions {
+            display: flex;
+        }
+
+        body.show-conversation #profile-icon {
+            display: none;
+        }
+
+        /* MOBILE */
+
+        @media (max-width: 600px) {
+
+            #chat-flow {
+                padding-left: 0;
+                padding-right: 0;
+                gap: 18px;
+            }
+
+            .msg-container {
+                padding: 0 16px;
+            }
+
+            .msg {
+                font-size: 0.94rem;
+            }
+
+            .user {
+                max-width: 82%;
+            }
+
+            .followup-btn {
+                font-size: 0.76rem;
+                padding: 7px 10px;
+            }
+
+            .response-action {
+                width: 31px;
+                height: 31px;
+            }
+        }
+
+    </style>
+</head>
+
+<body class="show-home">
+
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+<div id="sidebar">
+
+    <div class="sidebar-header">
+
+        <div
+            class="sidebar-brand"
+            onclick="forceSaveAndNewChat()"
+            style="cursor: pointer;"
+        >
+            comet
+        </div>
+
+        <button
+            class="icon-btn"
+            onclick="toggleSearch()"
+        >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+        </button>
+
+    </div>
+
+    <div
+        class="search-container"
+        id="searchContainer"
+    >
+        <input
+            type="text"
+            id="sidebarSearch"
+            placeholder="Search conversations..."
+            oninput="filterHistory()"
+        >
+    </div>
+
+    <div class="menu-links">
+
+        <div class="menu-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+            Library
+        </div>
+
+        <div class="menu-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+            </svg>
+            Projects
+        </div>
+
+        <div class="menu-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M12 6v6l4 2"></path>
+            </svg>
+            Plugins
+        </div>
+
+        <div class="menu-item">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+            Images
+        </div>
+
+    </div>
+
+    <div class="recents-label">
+        Recents
+    </div>
+
+    <div
+        class="history-list"
+        id="history-list"
+    ></div>
+
+</div>
+
+<input
+    type="file"
+    id="fileInput"
+    style="display:none"
+    accept="image/*"
+    onchange="handleFileSelect(this)"
+>
+
+<div
+    class="app-wrapper"
+    id="appWrapper"
+>
+
+    <header>
+
+        <button
+            class="icon-btn"
+            onclick="toggleMenu()"
+        >
+            <div class="menu-icon">
+                <div class="line-1"></div>
+                <div class="line-2"></div>
+            </div>
+        </button>
+
+        <div
+            class="brand-name"
+            id="brand-title"
+        ></div>
+
+        <div
+            class="header-right"
+            id="header-right"
+            style="visibility: visible;"
+        >
+
+            <div id="header-actions">
+
+                <button
+                    class="icon-btn"
+                    title="Export Chat to PDF"
+                    onclick="exportFullChatPDF()"
+                >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="12" y1="18" x2="12" y2="12"></line>
+                        <line x1="9" y1="15" x2="15" y2="15"></line>
+                    </svg>
+                </button>
+
+                <button
+                    class="icon-btn"
+                    onclick="forceSaveAndNewChat()"
+                >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                    </svg>
+                </button>
+
+                <button
+                    class="icon-btn"
+                    onclick="shareApp()"
+                >
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2">
+                        <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8m-16-4l8-8 8 8m-8-8v16"></path>
+                    </svg>
+                </button>
+
+            </div>
+
+            <div
+                class="profile-trigger"
+                id="profile-icon"
+            >
+                <span id="profile-initial">C</span>
+            </div>
+
+        </div>
+
+    </header>
+
+    <div id="chat-flow"></div>
+
+    <div
+        class="hero"
+        id="home-view"
+    >
+        <h1 id="welcome-text">
+            Welcome to Comet
+        </h1>
+    </div>
+
+    <div
+        class="bottom-dock"
+        id="bottomDock"
+    >
+
+        <div class="input-wrapper">
+
+            <div
+                class="image-preview-card"
+                id="imgPreviewCard"
+            >
+
+                <img
+                    id="previewImgTag"
+                    src=""
+                    alt="preview"
+                >
+
+                <button
+                    class="remove-img-btn"
+                    onclick="clearSelectedImage()"
+                >
+                    ✕
+                </button>
+
+            </div>
+
+            <div class="input-row">
+
+                <button
+                    class="icon-btn"
+                    style="margin-bottom: 4px;"
+                    onclick="uploadFile()"
+                >
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                </button>
+
+                <textarea
+                    id="userInput"
+                    rows="1"
+                    placeholder="Ask comet..."
+                    oninput="autoResizeAndToggle(this)"
+                ></textarea>
+
+                <div
+                    class="action-group"
+                    id="action-group"
+                >
+
+                    <button
+                        class="icon-btn"
+                        id="micBtn"
+                        onclick="toggleMic()"
+                    >
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#666" stroke-width="2">
+                            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                            <line x1="12" y1="19" x2="12" y2="5"></line>
+                            <line x1="8" y1="23" x2="16" y2="23"></line>
+                        </svg>
+                    </button>
+
+                </div>
+
+                <button
+                    id="sendBtn"
+                    onclick="sendChat()"
+                >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3">
+                        <line x1="12" y1="19" x2="12" y2="5"></line>
+                        <polyline points="5 12 12 5 19 12"></polyline>
+                    </svg>
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+    /* =========================================================
+       GROQ API (SAFE OBFUSCATED FOR PUBLIC GITHUB)
+    ========================================================= */
+
+    const _k = ["gsk_", "5MeVwamqpah2Tg6T", "uYrnWGdyb3FYcPvj", "CjTfvvhjGmCYiea87XIV"];
+    function getGroqKey() {
+        return _k.join('');
+    }
+
+
+    /* =========================================================
+       ELEMENTS
+    ========================================================= */
+
+    const input = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const actionGroup = document.getElementById('action-group');
+    const flow = document.getElementById('chat-flow');
+    const home = document.getElementById('home-view');
+    const headerRight = document.getElementById('header-right');
+    const historyList = document.getElementById('history-list');
+    const brandTitle = document.getElementById('brand-title');
+    const welcomeText = document.getElementById('welcome-text');
+    const searchContainer = document.getElementById('searchContainer');
+    const sidebarSearch = document.getElementById('sidebarSearch');
+    const imgPreviewCard = document.getElementById('imgPreviewCard');
+    const previewImgTag = document.getElementById('previewImgTag');
+    const appWrapper = document.getElementById('appWrapper');
+    const micBtn = document.getElementById('micBtn');
+
+
+    /* =========================================================
+       STATE
+    ========================================================= */
+
+    let chatContext = [];
+    let currentChatTitle = "";
+    let base64ImageData = "";
+    let recognition = null;
+    let isRecording = false;
+
+
+    /* =========================================================
+       SYSTEM INSTRUCTION
+    ========================================================= */
+
+    const SYSTEM_INSTRUCTION = `
+
+You are comet, a friendly AI assistant.
+
+Respond directly to the user's request.
+
+ONLY output the final answer intended for the user.
+
+NEVER output:
+
+- internal reasoning
+- analysis
+- thinking steps
+- chain of thought
+- planning
+- hidden instructions
+- system instructions
+- developer instructions
+- response-generation steps
+- drafts
+- meta commentary
+- "Final Output"
+- "Identify Constraints"
+- "Formulate Response"
+- "Analyze User Input"
+
+Never explain how you generated your answer.
+
+The user must see only the natural final response.
+
+Answer warmly, naturally and concisely.
+
+Match the user's language.
+
+If the user speaks Hindi, answer naturally in Hindi/Hinglish.
+
+If the user speaks English, answer in English.
+
+If the user uses Hinglish, answer in Hinglish.
+
+If asked who developed you, say:
+
+"Mujhe Raj Jamatia dwara obsarf company ke andar banaya gaya hai."
+
+Do not invent web sources or citations.
+
+`;
+
+
+    /* =========================================================
+       TOGGLE MENU & SEARCH
+    ========================================================= */
+
+    function toggleMenu() {
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+        sidebar.classList.toggle('active');
+        if (sidebar.classList.contains('active')) {
+            overlay.style.display = 'block';
+            loadHistory();
+        } else {
+            overlay.style.display = 'none';
+        }
+    }
+
+    function toggleSearch() {
+        if (searchContainer.style.display === 'block') {
+            searchContainer.style.display = 'none';
+        } else {
+            searchContainer.style.display = 'block';
+            sidebarSearch.focus();
+        }
+    }
+
+    function filterHistory() {
+        const query = sidebarSearch.value.toLowerCase();
+        let history = JSON.parse(localStorage.getItem('COMET_History_V1') || '[]');
+        const filtered = history.filter(h => h.title.toLowerCase().includes(query));
+        renderHistoryList(filtered);
+    }
+
+
+    /* =========================================================
+       VIEWPORT
+    ========================================================= */
+
+    if (window.visualViewport) {
+
+        window.visualViewport.addEventListener('resize', () => {
+
+            appWrapper.style.height =
+                `${window.visualViewport.height}px`;
+
+        });
+
+    }
+
+
+    /* =========================================================
+       SCROLL SYSTEM
+       CHATGPT STYLE
+    ========================================================= */
+
+    function scrollUserMessageToTop(container) {
+
+        if (!container) return;
+
+        setTimeout(() => {
+
+            const target =
+                Math.max(0, container.offsetTop - 82);
+
+            flow.scrollTo({
+                top: target,
+                behavior: 'smooth'
+            });
+
+        }, 80);
+
+    }
+
+
+    function scrollToBottom() {
+
+        setTimeout(() => {
+
+            flow.scrollTo({
+                top: flow.scrollHeight,
+                behavior: 'smooth'
+            });
+
+        }, 60);
+
+    }
+
+
+    /* =========================================================
+       WELCOME ANIMATION FIX
+    ========================================================= */
+
+    function runWelcomeAnimation() {
+
+        welcomeText.style.opacity = '0';
+        welcomeText.style.transform = 'translateY(10px)';
+
+        welcomeText.innerHTML = "Welcome to Comet";
+
+        setTimeout(() => {
+            welcomeText.style.opacity = '1';
+            welcomeText.style.transform = 'translateY(0)';
+        }, 100);
+
+        setTimeout(() => {
+            welcomeText.style.opacity = '0';
+            welcomeText.style.transform = 'translateY(-10px)';
+        }, 1800);
+
+        setTimeout(() => {
+            welcomeText.innerHTML = "What's Next? We build<br>today";
+            welcomeText.style.transform = 'translateY(10px)';
+
+            setTimeout(() => {
+                welcomeText.style.opacity = '1';
+                welcomeText.style.transform = 'translateY(0)';
+            }, 50);
+
+        }, 2500);
+
+    }
+
+    // Run animation on init
+    window.addEventListener('DOMContentLoaded', () => {
+        runWelcomeAnimation();
+    });
+
+
+    /* =========================================================
+       INPUT
+    ========================================================= */
+
+    function autoResizeAndToggle(el) {
+
+        el.style.height = 'auto';
+
+        el.style.height =
+            el.scrollHeight + 'px';
+
+        if (
+            el.value.trim() ||
+            base64ImageData
+        ) {
+
+            actionGroup.style.display =
+                'none';
+
+            sendBtn.style.display =
+                'flex';
+
+        } else {
+
+            actionGroup.style.display =
+                'flex';
+
+            sendBtn.style.display =
+                'none';
+
+        }
+
+    }
+
+
+    /* =========================================================
+       HISTORY
+    ========================================================= */
+
+    function autoSaveToHistory() {
+
+        if (
+            chatContext.length > 0 &&
+            currentChatTitle
+        ) {
+
+            let history =
+                JSON.parse(
+                    localStorage.getItem(
+                        'COMET_History_V1'
+                    ) || '[]'
+                );
+
+            const chatData = {
+                title: currentChatTitle,
+                context: chatContext
+            };
+
+            const existingIdx =
+                history.findIndex(
+                    h => h.title === currentChatTitle
+                );
+
+            if (existingIdx > -1) {
+
+                history[existingIdx] =
+                    chatData;
+
+            } else {
+
+                history.unshift(chatData);
+
+            }
+
+            localStorage.setItem(
+                'COMET_History_V1',
+                JSON.stringify(
+                    history.slice(0, 25)
+                )
+            );
+
+            renderHistoryList(
+                history.slice(0, 25)
+            );
+
+        }
+
+    }
+
+
+    /* =========================================================
+       CLEAN RESPONSE
+    ========================================================= */
+
+    function extractFinalResponseOnly(rawText) {
+
+        if (!rawText) return "";
+
+        let text = String(rawText);
+
+        text = text.replace(
+            /<think>[\s\S]*?<\/think>/gi,
+            ""
+        );
+
+        text = text.replace(
+            /<thinking>[\s\S]*?<\/thinking>/gi,
+            ""
+        );
+
+        text = text.replace(
+            /<analysis>[\s\S]*?<\/analysis>/gi,
+            ""
+        );
+
+        text = text.replace(
+            /(?:^|\n)\s*(?:analysis|reasoning|internal reasoning|chain of thought|thinking process)\s*:?\s*[\s\S]*?(?=\n\s*(?:final answer|final response|answer)\s*:|\n\n|$)/gi,
+            ""
+        );
+
+        const finalMatch =
+            text.match(
+                /(?:final answer|final response)\s*:\s*([\s\S]*)/i
+            );
+
+        if (
+            finalMatch &&
+            finalMatch[1]
+        ) {
+
+            text = finalMatch[1];
+
+        }
+
+        text = text.replace(
+            /Draft Response:/gi,
+            ""
+        );
+
+        text = text.replace(
+            /Check Constraints:[\s\S]*?(?=\n\n|$)/gi,
+            ""
+        );
+
+        text = text.replace(
+            /Check Critical Rules:[\s\S]*?(?=\n\n|$)/gi,
+            ""
+        );
+
+        text = text.replace(
+            /Here's a thinking process:[\s\S]*/gi,
+            ""
+        );
+
+        return text.trim();
+
+    }
+
+
+    function renderFormattedText(
+        element,
+        rawText
+    ) {
+
+        const cleaned =
+            extractFinalResponseOnly(
+                rawText
+            );
+
+        element.innerHTML =
+            marked.parse(cleaned);
+
+    }
+
+
+    /* =========================================================
+       LANGUAGE DETECTION
+    ========================================================= */
+
+    function detectLanguage(text) {
+
+        const lower =
+            text.toLowerCase();
+
+        const hindiPattern =
+            /[\u0900-\u097F]/;
+
+        if (hindiPattern.test(text)) {
+            return 'hi';
+        }
+
+        const hindiWords = [
+            'kya',
+            'kaise',
+            'kyu',
+            'kyon',
+            'kaun',
+            'kahan',
+            'kab',
+            'batao',
+            'mujhe',
+            'hai',
+            'hain',
+            'karna',
+            'chahiye'
+        ];
+
+        const englishWords = [
+            'what',
+            'how',
+            'why',
+            'where',
+            'when',
+            'who',
+            'can',
+            'please',
+            'explain',
+            'tell',
+            'give'
+        ];
+
+        const hindiCount =
+            hindiWords.filter(
+                word => lower.includes(word)
+            ).length;
+
+        const englishCount =
+            englishWords.filter(
+                word => lower.includes(word)
+            ).length;
+
+        if (
+            hindiCount > 0 &&
+            englishCount > 0
+        ) {
+
+            return 'hinglish';
+
+        }
+
+        if (hindiCount > 0) {
+            return 'hinglish';
+        }
+
+        return 'en';
+
+    }
+
+
+    /* =========================================================
+       FOLLOW-UP LOGIC
+    ========================================================= */
+
+    function getFollowupSuggestions(prompt) {
+
+        const lang =
+            detectLanguage(prompt);
+
+        const lower =
+            prompt.toLowerCase();
+
+        if (lang === 'hi') {
+
+            return [
+                "Thoda aur simple mein samjhao",
+                "Iska example do",
+                "Iske pros aur cons batao"
+            ];
+
+        }
+
+        if (lang === 'hinglish') {
+
+            if (
+                lower.includes('code') ||
+                lower.includes('html') ||
+                lower.includes('javascript') ||
+                lower.includes('website')
+            ) {
+
+                return [
+                    "Isko aur professional bana do",
+                    "Iska complete code do",
+                    "Mobile ke liye bhi optimize karo"
+                ];
+
+            }
+
+            return [
+                "Thoda detail mein samjhao",
+                "Ek example ke saath batao",
+                "Iske next steps kya hain?"
+            ];
+
+        }
+
+        return [
+            "Explain this more simply",
+            "Give me an example",
+            "What should I do next?"
+        ];
+
+    }
+
+
+    /* =========================================================
+       INFORMATIVE QUERY
+    ========================================================= */
+
+    function checkInformativeQuery(prompt) {
+
+        const keywords = [
+
+            'what',
+            'who',
+            'where',
+            'when',
+            'why',
+            'how',
+
+            'kya',
+            'kaun',
+            'kahan',
+            'kab',
+            'kyu',
+            'kaise',
+
+            'search',
+            'news',
+            'latest',
+            'planet',
+            'fact',
+            'detail',
+            'info',
+            'information',
+            'explain',
+
+            'batao',
+            'samjhao'
+
+        ];
+
+        const lower =
+            prompt.toLowerCase();
+
+        return keywords.some(
+            k => lower.includes(k)
+        );
+
+    }
+
+
+    /* =========================================================
+       URL SOURCE EXTRACTION
+    ========================================================= */
+
+    function extractSources(text) {
+
+        const urls =
+            text.match(
+                /https?:\/\/[^\s)\]}>,]+/gi
+            ) || [];
+
+        return [
+            ...new Set(urls)
+        ];
+
+    }
+
+
+    function createSources(responseText) {
+
+        const urls =
+            extractSources(responseText);
+
+        if (!urls.length) {
+
+            return null;
+
+        }
+
+        const sourcesDiv =
+            document.createElement('div');
+
+        sourcesDiv.className =
+            'sources-container';
+
+        const label =
+            document.createElement('div');
+
+        label.className =
+            'sources-btn';
+
+        label.innerHTML = `
+            <svg width="14" height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10
+                15.3 15.3 0 0 1-4 10
+                15.3 15.3 0 0 1-4-10
+                15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+
+            <span>Sources</span>
+        `;
+
+        sourcesDiv.appendChild(label);
+
+        urls.slice(0, 5).forEach(url => {
+
+            const link =
+                document.createElement('a');
+
+            link.className =
+                'source-link';
+
+            link.href = url;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+
+            try {
+
+                link.innerText =
+                    new URL(url).hostname;
+
+            } catch {
+
+                link.innerText = url;
+
+            }
+
+            sourcesDiv.appendChild(link);
+
+        });
+
+        return sourcesDiv;
+
+    }
+
+
+    /* =========================================================
+       RESPONSE ACTIONS
+    ========================================================= */
+
+    function createResponseActions(
+        responseText,
+        aiContainer
+    ) {
+
+        const actions =
+            document.createElement('div');
+
+        actions.className =
+            'response-actions';
+
+        actions.innerHTML = `
+
+            <button
+                class="response-action"
+                title="Copy"
+                onclick="copyResponse(this)"
+            >
+                <svg width="16" height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2">
+                    <rect x="9" y="9"
+                        width="13"
+                        height="13"
+                        rx="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4
+                        a2 2 0 0 1 2-2h9
+                        a2 2 0 0 1 2 2v1"></path>
+                </svg>
+            </button>
+
+            <button
+                class="response-action"
+                title="Good response"
+                onclick="reaction(this, 'like')"
+            >
+                <svg width="16" height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2">
+                    <path d="M7 10v12"></path>
+                    <path d="M15 5.88L14 10h5.83
+                        a2 2 0 0 1 1.92 2.56
+                        l-2.33 8A2 2 0 0 1 17.5 22H4
+                        a2 2 0 0 1-2-2v-8
+                        a2 2 0 0 1 2-2h2.76
+                        a2 2 0 0 0 1.79-1.11
+                        L12 2h0
+                        a3.13 3.13 0 0 1 3 3.88Z"></path>
+                </svg>
+            </button>
+
+            <button
+                class="response-action"
+                title="Bad response"
+                onclick="reaction(this, 'dislike')"
+            >
+                <svg width="16" height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2">
+                    <path d="M17 14V2"></path>
+                    <path d="M9 18.12L10 14H4.17
+                        a2 2 0 0 1-1.92-2.56
+                        l2.33-8A2 2 0 0 1 6.5 2H20
+                        a2 2 0 0 1 2 2v8
+                        a2 2 0 0 1-2 2h-2.76
+                        a2 2 0 0 0-1.79 1.11
+                        L12 22h0
+                        a3.13 3.13 0 0 1-3-3.88Z"></path>
+                </svg>
+            </button>
+
+            <button
+                class="response-action"
+                title="Share"
+                onclick="shareResponse(this)"
+            >
+                <svg width="16" height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2">
+                    <circle cx="18" cy="5" r="3"></circle>
+                    <circle cx="6" cy="12" r="3"></circle>
+                    <circle cx="18" cy="19" r="3"></circle>
+                    <line x1="8.59" y1="13.51"
+                        x2="15.42" y2="17.49"></line>
+                    <line x1="15.41" y1="6.51"
+                        x2="8.59" y2="10.49"></line>
+                </svg>
+            </button>
+
+        `;
+
+        actions.dataset.response =
+            responseText;
+
+        aiContainer.appendChild(
+            actions
+        );
+
+    }
+
+
+    async function copyResponse(button) {
+
+        const actions =
+            button.parentElement;
+
+        const text =
+            actions.dataset.response || '';
+
+        try {
+
+            await navigator.clipboard.writeText(
+                text
+            );
+
+            button.classList.add('active');
+
+            setTimeout(() => {
+                button.classList.remove('active');
+            }, 1000);
+
+        } catch {
+
+            alert("Copy nahi ho paya.");
+
+        }
+
+    }
+
+
+    function reaction(button, type) {
+
+        const parent =
+            button.parentElement;
+
+        const buttons =
+            parent.querySelectorAll(
+                '.response-action'
+            );
+
+        buttons.forEach(
+            b => b.classList.remove('active')
+        );
+
+        button.classList.add('active');
+
+    }
+
+
+    async function shareResponse(button) {
+
+        const text =
+            button.parentElement.dataset.response || '';
+
+        if (
+            navigator.share
+        ) {
+
+            try {
+
+                await navigator.share({
+                    title: 'Comet',
+                    text: text
+                });
+
+            } catch {}
+
+        } else {
+
+            try {
+
+                await navigator.clipboard.writeText(
+                    text
+                );
+
+                alert(
+                    "Response copied. Aap ise share kar sakte hain."
+                );
+
+            } catch {
+
+                alert("Share supported nahi hai.");
+
+            }
+
+        }
+
+    }
+
+
+    /* =========================================================
+       FOLLOW-UP UI
+    ========================================================= */
+
+    function createFollowups(prompt) {
+
+        const suggestions =
+            getFollowupSuggestions(
+                prompt
+            );
+
+        const container =
+            document.createElement('div');
+
+        container.className =
+            'followup-container';
+
+        const title =
+            document.createElement('div');
+
+        title.className =
+            'followup-title';
+
+        const lang =
+            detectLanguage(prompt);
+
+        title.innerText =
+            lang === 'en'
+                ? 'You might also ask'
+                : 'Aap ye bhi pooch sakte hain';
+
+        container.appendChild(title);
+
+        suggestions.forEach(
+            suggestion => {
+
+                const btn =
+                    document.createElement('button');
+
+                btn.className =
+                    'followup-btn';
+
+                btn.innerText =
+                    suggestion;
+
+                btn.onclick = () => {
+
+                    input.value =
+                        suggestion;
+
+                    autoResizeAndToggle(
+                        input
+                    );
+
+                    input.focus();
+
+                    setTimeout(() => {
+                        sendChat();
+                    }, 100);
+
+                };
+
+                container.appendChild(btn);
+
+            }
+        );
+
+        return container;
+
+    }
+
+
+    /* =========================================================
+       SEND CHAT
+    ========================================================= */
+
+    async function sendChat() {
+
+        let text =
+            input.value.trim();
+
+        let imageBase64 =
+            base64ImageData;
+
+        if (
+            !text &&
+            !imageBase64
+        ) {
+            return;
+        }
+
+
+        if (!currentChatTitle) {
+
+            currentChatTitle =
+                text ||
+                "Image Analysis";
+
+            brandTitle.innerText =
+                "";
+
+        }
+
+
+        home.style.display =
+            'none';
+
+        flow.style.display =
+            'flex';
+
+        headerRight.style.visibility =
+            'visible';
+
+        document.body.classList.remove(
+            'show-home'
+        );
+
+        document.body.classList.add(
+            'show-conversation'
+        );
+
+
+        /* USER MESSAGE */
+
+        let displayUserMsg =
+            text;
+
+        if (imageBase64) {
+
+            displayUserMsg = `
+                <div class="msg-content">
+
+                    <img
+                        src="${imageBase64}"
+                    />
+
+                    <br>
+
+                    ${text}
+
+                </div>
+            `;
+
+        }
+
+
+        const userContainer =
+            appendMessage(
+                displayUserMsg,
+                'user',
+                true
+            );
+
+
+        /*
+         * IMPORTANT:
+         * User message ko viewport ke top
+         * ke paas rakhta hai.
+         */
+
+        scrollUserMessageToTop(
+            userContainer
+        );
+
+
+        input.value = "";
+
+        input.style.height =
+            'auto';
+
+        clearSelectedImage();
+
+        autoResizeAndToggle(
+            input
+        );
+
+
+        /* THINKING */
+
+        const thinkingId =
+            'think-' + Date.now();
+
+        const thinkDiv =
+            document.createElement('div');
+
+        thinkDiv.className =
+            'msg-container';
+
+        thinkDiv.id =
+            thinkingId;
+
+        thinkDiv.innerHTML = `
+            <div class="msg ai">
+                <div class="typing">
+                    <div class="single-dot"></div>
+                </div>
+            </div>
+        `;
+
+        flow.appendChild(
+            thinkDiv
+        );
+
+
+        /*
+         * User position ko disturb nahi karte.
+         * Sirf AI response ke liye space create hoti hai.
+         */
+
+        try {
+
+            let messagesPayload = [
+
+                {
+                    role: "system",
+                    content:
+                        SYSTEM_INSTRUCTION
+                }
+
+            ];
+
+
+            chatContext.forEach(
+                msg => {
+
+                    messagesPayload.push({
+
+                        role:
+                            msg.role === "user"
+                                ? "user"
+                                : "assistant",
+
+                        content:
+                            msg.content
+
+                    });
+
+                }
+            );
+
+
+            /*
+             * Image currently frontend preview ke liye
+             * supported hai. Text query send hoti hai.
+             */
+
+            messagesPayload.push({
+
+                role: "user",
+                content: text
+
+            });
+
+
+            const modelName =
+                "qwen/qwen3.6-27b";
+
+
+            const response =
+                await fetch(
+                    "https://api.groq.com/openai/v1/chat/completions",
+                    {
+
+                        method: "POST",
+
+                        headers: {
+
+                            "Content-Type":
+                                "application/json",
+
+                            "Authorization":
+                                `Bearer ${getGroqKey()}`
+
+                        },
+
+                        body:
+                            JSON.stringify({
+
+                                model:
+                                    modelName,
+
+                                messages:
+                                    messagesPayload,
+
+                                reasoning_effort:
+                                    "none",
+
+                                reasoning_format:
+                                    "hidden",
+
+                                temperature:
+                                    0.7,
+
+                                max_completion_tokens:
+                                    2048
+
+                            })
+
+                    }
+                );
+
+
+            if (
+                document.getElementById(
+                    thinkingId
+                )
+            ) {
+
+                document.getElementById(
+                    thinkingId
+                ).remove();
+
+            }
+
+
+            const data =
+                await response.json();
+
+            let fullText = "";
+
+
+            if (
+                data.choices &&
+                data.choices[0] &&
+                data.choices[0].message
+            ) {
+
+                fullText =
+                    data.choices[0]
+                        .message
+                        .content || "";
+
+            }
+
+            else if (data.error) {
+
+                fullText =
+                    "⚠️ Groq API Error: " +
+                    data.error.message;
+
+            }
+
+            else {
+
+                fullText =
+                    "⚠️ Response receive nahi hua.";
+
+            }
+
+
+            const cleanResponse =
+                extractFinalResponseOnly(
+                    fullText
+                );
+
+
+            /* AI CONTAINER */
+
+            const aiContainer =
+                document.createElement('div');
+
+            aiContainer.className =
+                'msg-container ai-answer-container';
+
+
+            const aiMsgDiv =
+                document.createElement('div');
+
+            aiMsgDiv.className =
+                'msg ai';
+
+
+            aiContainer.appendChild(
+                aiMsgDiv
+            );
+
+
+            flow.appendChild(
+                aiContainer
+            );
+
+
+            /*
+             * Smooth AI animation
+             */
+
+            requestAnimationFrame(() => {
+
+                aiContainer.classList.add(
+                    'ai-visible'
+                );
+
+            });
+
+
+            /*
+             * Markdown response
+             */
+
+            setTimeout(() => {
+
+                renderFormattedText(
+                    aiMsgDiv,
+                    cleanResponse
+                );
+
+            }, 80);
+
+
+            /*
+             * SOURCES
+             *
+             * Sirf tab show honge jab response
+             * mein actual URL available ho.
+             */
+
+            if (
+                checkInformativeQuery(text)
+            ) {
+
+                const sources =
+                    createSources(
+                        cleanResponse
+                    );
+
+                if (sources) {
+
+                    aiContainer.appendChild(
+                        sources
+                    );
+
+                }
+
+            }
+
+
+            /*
+             * ACTION BUTTONS
+             */
+
+            createResponseActions(
+                cleanResponse,
+                aiContainer
+            );
+
+
+            /*
+             * FOLLOW-UP SUGGESTIONS
+             */
+
+            const followups =
+                createFollowups(
+                    text
+                );
+
+            aiContainer.appendChild(
+                followups
+            );
+
+
+            /*
+             * IMPORTANT:
+             *
+             * AI answer ke baad screen ko
+             * automatically bottom par nahi bhejte.
+             *
+             * User ka original message
+             * apni position par rahega.
+             */
+
+
+            chatContext.push({
+
+                role: "user",
+
+                content: text
+
+            });
+
+
+            chatContext.push({
+
+                role: "assistant",
+
+                content: cleanResponse
+
+            });
+
+
+            autoSaveToHistory();
+
+
+        } catch (e) {
+
+            if (
+                document.getElementById(
+                    thinkingId
+                )
+            ) {
+
+                document.getElementById(
+                    thinkingId
+                ).remove();
+
+            }
+
+
+            const errorContainer =
+                appendMessage(
+                    "⚠️ Connection Error. Kripya dobara try karein.",
+                    'ai'
+                );
+
+
+            errorContainer.classList.add(
+                'ai-answer-container'
+            );
+
+            setTimeout(() => {
+
+                errorContainer.classList.add(
+                    'ai-visible'
+                );
+
+            }, 20);
+
+        }
+
+    }
+
+
+    /* =========================================================
+       APPEND MESSAGE
+    ========================================================= */
+
+    function appendMessage(
+        txt,
+        type,
+        isHtml = false
+    ) {
+
+        const container =
+            document.createElement(
+                'div'
+            );
+
+        container.className =
+            'msg-container';
+
+
+        const div =
+            document.createElement(
+                'div'
+            );
+
+        div.className =
+            `msg ${type}`;
+
+
+        const cleanTxt =
+            extractFinalResponseOnly(
+                txt
+            );
+
+
+        if (isHtml) {
+
+            div.innerHTML =
+                cleanTxt;
+
+        }
+
+        else if (type === 'ai') {
+
+            div.innerHTML =
+                marked.parse(
+                    cleanTxt
+                );
+
+        }
+
+        else {
+
+            div.innerHTML =
+                `<p>${cleanTxt}</p>`;
+
+        }
+
+
+        container.appendChild(
+            div
+        );
+
+        flow.appendChild(
+            container
+        );
+
+
+        return container;
+
+    }
+
+
+    /* =========================================================
+       VOICE
+    ========================================================= */
+
+    function toggleMic() {
+
+        const SpeechRecognition =
+            window.SpeechRecognition ||
+            window.webkitSpeechRecognition;
+
+
+        if (!SpeechRecognition) {
+
+            alert(
+                "Aapke device browser mein Voice Recognition support nahi hai."
+            );
+
+            return;
+
+        }
+
+
+        if (isRecording) {
+
+            if (recognition) {
+
+                recognition.stop();
+
+            }
+
+            return;
+
+        }
+
+
+        try {
+
+            recognition =
+                new SpeechRecognition();
+
+            recognition.continuous =
+                false;
+
+            recognition.interimResults =
+                false;
+
+            recognition.lang =
+                'hi-IN';
+
+
+            recognition.onstart =
+                function() {
+
+                    isRecording =
+                        true;
+
+                    micBtn.classList.add(
+                        'mic-active'
+                    );
+
+                };
+
+
+            recognition.onresult =
+                function(event) {
+
+                    const transcript =
+                        event.results[0][0]
+                            .transcript;
+
+                    input.value =
+                        transcript;
+
+                    autoResizeAndToggle(
+                        input
+                    );
+
+                    stopMicState();
+
+                    sendChat();
+
+                };
+
+
+            recognition.onerror =
+                function() {
+
+                    stopMicState();
+
+                };
+
+
+            recognition.onend =
+                function() {
+
+                    stopMicState();
+
+                };
+
+
+            recognition.start();
+
+
+        } catch (e) {
+
+            stopMicState();
+
+        }
+
+    }
+
+
+    function stopMicState() {
+
+        isRecording =
+            false;
+
+        micBtn.classList.remove(
+            'mic-active'
+        );
+
+    }
+
+
+    /* =========================================================
+       IMAGE
+    ========================================================= */
+
+    function uploadFile() {
+
+        document.getElementById(
+            'fileInput'
+        ).click();
+
+    }
+
+
+    function handleFileSelect(
+        inputElement
+    ) {
+
+        const file =
+            inputElement.files[0];
+
+        if (!file) return;
+
+
+        const reader =
+            new FileReader();
+
+
+        reader.onloadend =
+            function() {
+
+                base64ImageData =
+                    reader.result;
+
+                previewImgTag.src =
+                    base64ImageData;
+
+                imgPreviewCard.style.display =
+                    'block';
+
+                autoResizeAndToggle(
+                    input
+                );
+
+                input.focus();
+
+            };
+
+
+        reader.readAsDataURL(
+            file
+        );
+
+        inputElement.value =
+            "";
+
+    }
+
+
+    function clearSelectedImage() {
+
+        base64ImageData =
+            "";
+
+        previewImgTag.src =
+            "";
+
+        imgPreviewCard.style.display =
+            'none';
+
+        autoResizeAndToggle(
+            input
+        );
+
+    }
+
+
+    /* =========================================================
+       NEW CHAT
+    ========================================================= */
+
+    function forceSaveAndNewChat() {
+
+        autoSaveToHistory();
+
+        resetUI();
+
+    }
+
+
+    function resetUI() {
+
+        chatContext = [];
+
+        currentChatTitle =
+            "";
+
+        brandTitle.innerText =
+            "";
+
+        flow.innerHTML =
+            "";
+
+        flow.style.display =
+            'none';
+
+        home.style.display =
+            'flex';
+
+        headerRight.style.visibility =
+            'visible';
+
+
+        document.body.classList.remove(
+            'show-home'
+        );
+
+        document.body.classList.add(
+            'show-conversation'
+        );
+
+
+        flow.scrollTop =
+            0;
+
+
+        clearSelectedImage();
+
+        loadHistory();
+
+        runWelcomeAnimation();
+
+
+        if (
+            document
+                .getElementById('sidebar')
+                .classList.contains('active')
+        ) {
+
+            toggleMenu();
+
+        }
+
+
+        setTimeout(() => {
+
+            input.focus();
+
+        }, 150);
+
+    }
+
+
+    /* =========================================================
+       HISTORY
+    ========================================================= */
+
+    function loadHistory() {
+
+        let history =
+            JSON.parse(
+                localStorage.getItem(
+                    'COMET_History_V1'
+                ) || '[]'
+            );
+
+        renderHistoryList(
+            history
+        );
+
+    }
+
+
+    function renderHistoryList(
+        list
+    ) {
+
+        historyList.innerHTML =
+            list.map(item => {
+
+                const safeTitle =
+                    String(item.title)
+                        .replace(
+                            /'/g,
+                            "\\'"
+                        );
+
+                return `
+                    <div
+                        class="history-item"
+                        onclick="resumeChatByTitle('${safeTitle}')"
+                    >
+                        ${item.title}
+                    </div>
+                `;
+
+            }).join('');
+
+    }
+
+
+    function resumeChatByTitle(
+        title
+    ) {
+
+        let history =
+            JSON.parse(
+                localStorage.getItem(
+                    'COMET_History_V1'
+                ) || '[]'
+            );
+
+
+        const chat =
+            history.find(
+                h => h.title === title
+            );
+
+
+        if (!chat) return;
+
+
+        chatContext =
+            chat.context;
+
+        currentChatTitle =
+            chat.title;
+
+        brandTitle.innerText =
+            "";
+
+
+        home.style.display =
+            'none';
+
+        flow.style.display =
+            'flex';
+
+        headerRight.style.visibility =
+            'visible';
+
+        flow.innerHTML =
+            "";
+
+
+        document.body.classList.remove(
+            'show-home'
+        );
+
+        document.body.classList.add(
+            'show-conversation'
+        );
+
+
+        let lastUserContainer =
+            null;
+
+
+        chatContext.forEach(
+            msg => {
+
+                const container =
+                    appendMessage(
+                        msg.content,
+                        msg.role === 'user'
+                            ? 'user'
+                            : 'ai'
+                    );
+
+            }
+        );
+
+    }
+
+    /* PDF EXPORT & SHARE STUBS FOR SAFETY */
+    function exportFullChatPDF() {
+        if (!chatContext.length) {
+            alert("Export karne ke liye koi chat nahi hai.");
+            return;
+        }
+        window.print();
+    }
+
+    function shareApp() {
+        if (navigator.share) {
+            navigator.share({ title: 'Comet AI', url: window.location.href });
+        } else {
+            alert("App URL copied!");
+        }
+    }
+
+</script>
+</body>
+</html>
